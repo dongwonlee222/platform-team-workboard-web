@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>팀 업무 상황판</title>
+<link rel="stylesheet" href="team.css">
+<script type="module" src="team.mjs"></script>
+</head>
+<body>
+<header class="top">
+  <div class="shell heading">
+    <h1>팀 업무 상황판</h1>
+    <div class="actions">
+      <a href="./">공개 요약</a>
+      <button id="connect" type="button" disabled>Google Sheets 연결</button>
+      <button id="refresh" type="button" hidden>새로고침</button>
+      <button id="disconnect" type="button" hidden>연결 해제</button>
+    </div>
+  </div>
+</header>
+<main class="shell">
+  <p id="notice" role="status">Google Sheets 연결 설정을 확인하는 중입니다.</p>
+  <section id="workspace" hidden aria-labelledby="work-title">
+    <div class="heading">
+      <h2 id="work-title">업무 목록</h2>
+      <button id="new-task" type="button" class="primary">신규 등록</button>
+    </div>
+    <div class="filters">
+      <label>검색<input id="search" type="search" placeholder="업무명, 주담당, 다음 행동"></label>
+      <label>진행 상태
+        <select id="filter-status" aria-label="진행 상태 필터"><option value="">미완료 전체</option><option value="all">전체 (완료 포함)</option></select>
+      </label>
+      <label>정렬
+        <select id="sort" aria-label="정렬"><option value="priority">우선순위순</option><option value="owner">담당자순</option><option value="project">프로젝트순</option><option value="name">업무명순</option></select>
+      </label>
+    </div>
+    <p id="count" class="sub" aria-live="polite"></p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>우선순위</th><th>업무명</th><th>진행 상태</th><th>주담당</th><th>프로젝트</th><th scope="col">편집</th></tr></thead>
+        <tbody id="tasks"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<dialog id="editor" aria-labelledby="editor-title">
+  <form id="task-form">
+    <h2 id="editor-title">업무 수정</h2>
+    <label>업무명<input name="name" required maxlength="120"></label>
+    <div class="editor-grid">
+      <label>우선순위<select name="priority" aria-label="우선순위"><option>P0</option><option>P1</option><option>P2</option></select></label>
+      <label>진행 상태<select name="status" aria-label="진행 상태"></select></label>
+    </div>
+    <div class="editor-grid">
+      <label>주담당<input name="owner" list="owners" maxlength="40"></label>
+      <label>프로젝트<input name="project" list="projects" required maxlength="80"></label>
+    </div>
+    <datalist id="owners"></datalist><datalist id="projects"></datalist>
+    <label>다음 행동<textarea name="action" rows="4" maxlength="1200"></textarea></label>
+    <p id="editor-error" role="alert"></p>
+    <div class="actions"><button type="button" id="cancel">취소</button><button type="submit" id="save" class="primary">Google Sheets에 저장</button></div>
+  </form>
+</dialog>
+</body>
+</html>

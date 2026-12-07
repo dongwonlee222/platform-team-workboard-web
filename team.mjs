@@ -8,6 +8,7 @@ const statusFilter = get('filter-status');
 const driveScope = 'https://www.googleapis.com/auth/drive.file';
 let tasks = [];
 let board = null;
+let boardFileId = '';
 let draft = null;
 let busy = false;
 let tokenClient;
@@ -101,12 +102,15 @@ async function openBoard(fileId, token) {
     const connection = connectBoard(fileId, token);
     tasks = await connection.read();
     board = connection;
+    boardFileId = fileId;
     get('workspace').hidden = false;
+    get('kpis').hidden = false;
+    get('last-sync').hidden = false;
     get('refresh').hidden = false;
     get('disconnect').hidden = false;
     get('connect').hidden = true;
-    notice('공용 업무대장에 연결했습니다. 저장한 변경은 Google Sheets에 반영됩니다.');
-    render();
+    notice('');
+    syncDashboard();
   } catch (error) {
     notice(error.message, true);
   } finally {
@@ -121,10 +125,18 @@ function setBusy(value) {
   get('tasks').setAttribute('aria-busy', String(value));
 }
 
-function cell(text = '') {
-  const element = document.createElement('td');
-  element.textContent = text;
-  return element;
+function element(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value !== undefined) node.textContent = value;
+  return node;
+}
+
+function button(className, label, click) {
+  const node = element('button', className, label);
+  node.type = 'button';
+  node.addEventListener('click', click);
+  return node;
 }
 
 function editTask(item) {
@@ -135,9 +147,15 @@ function editTask(item) {
   };
   get('editor-title').textContent = item ? '업무 수정' : '신규 업무 등록';
   get('editor-error').textContent = '';
-  const values = item ?? { name: '', project: '', priority: 'P1', status: '시작 전', owner: '', action: '' };
+  const ownerInput = form.elements.owner;
+  const names = new Set(tasks.flatMap(task => [task.owner, ownerName(task)]).filter(name => !missingOwner(name)));
+  ownerInput.replaceChildren(new Option('담당 미정', ''), new Option('미정', '미정'), new Option('재지정 필요', '재지정'));
+  dropdown(ownerInput, [...names].sort(collator.compare));
+  ownerInput.add(new Option('새 주담당 입력', '@new'));
+  const values = item ?? { name: '', project: get('project-filter').value, priority: get('priority-filter').value || 'P1', status: '시작 전', owner: '', action: '' };
   for (const input of form.elements) if (input.name) input.value = values[input.name] ?? '';
   if (!form.elements.status.value) form.elements.status.value = '상태 미정';
+  updateNewOwner();
   editor.showModal();
   form.elements.name.focus();
 }
@@ -146,7 +164,7 @@ function replaceTask(updated) {
   const index = tasks.findIndex(item => item.id === updated.id);
   if (index === -1) tasks.push(updated);
   else tasks[index] = updated;
-  render();
+  syncDashboard();
 }
 
 async function changeStatus(item, select) {
@@ -159,7 +177,7 @@ async function changeStatus(item, select) {
   try {
     const saved = await board.update(item, { status: select.value });
     replaceTask(saved);
-    notice(saved.name + ' · Google Sheets에 ' + saved.status + ' 상태를 저장했습니다.');
+    get('save-feedback').textContent = saved.name + ' · ' + saved.status + ' 상태를 저장했습니다.';
   } catch (error) {
     select.value = item.status;
     notice(error.message, true);
@@ -171,53 +189,191 @@ async function changeStatus(item, select) {
 
 const collator = new Intl.Collator('ko-KR', { numeric: true });
 const ratingOrders = { difficulty: difficulties, size: sizes };
+const statusStyles = { '상태 미정':'unknown', '시작 전':'todo', '진행 중':'doing', '대기':'waiting', '완료':'done' };
+const missingOwner = name => !name || name === '미정' || name === '재지정';
+const ownerName = task => task.owner.replace(/\s*\(임시\)$/, '');
+const confirmed = task => !missingOwner(task.owner) && task.owner === ownerName(task);
+const activeTasks = () => tasks.filter(task => task.status !== '완료');
+const activeDependencies = [
+  ['task-16', '재고 확정 → 광고 게시'],
+  ['task-21', '운영 인증 → 교환 테스트 → 오픈'],
+  ['task-20', '실기기 검증 → 광고 운영 전환'],
+];
 
-function render() {
-  const sort = get('sort').value;
-  const filter = statusFilter.value;
-  const query = get('search').value.trim().toLocaleLowerCase('ko');
-  const matches = tasks.filter(item =>
-    (filter === 'all' || (filter ? item.status === filter : item.status !== '완료')) &&
-    [item.name, item.owner, item.project, item.action].some(value => value.toLocaleLowerCase('ko').includes(query)),
-  );
-  const order = ratingOrders[sort];
-  matches.sort((a, b) => {
-    const difference = order ? order.indexOf(b[sort]) - order.indexOf(a[sort]) : collator.compare(a[sort], b[sort]);
-    return difference || collator.compare(a.priority, b.priority) || collator.compare(a.name, b.name);
+function resetFilters() {
+  for (const id of ['search', 'project-filter', 'owner-filter', 'priority-filter', 'filter-status']) get(id).value = '';
+  get('sort').value = 'priority';
+}
+
+function showTasks(options = {}) {
+  resetFilters();
+  for (const [id, value] of Object.entries(options.filters ?? {})) get(id).value = value;
+  render(options.open);
+  get('work').scrollIntoView({ block:'start' });
+}
+
+function showTask(item) {
+  showTasks({ filters:{ search:item.name, 'filter-status':item.status==='완료'?'완료':'' }, open:item.id });
+}
+
+function replaceOptions(select, defaults, values) {
+  const selected = select.value;
+  select.replaceChildren(...defaults.map(([label,value])=>new Option(label,value)));
+  dropdown(select, values);
+  select.value = Array.from(select.options).some(option=>option.value===selected)?selected:'';
+}
+
+function syncDashboard() {
+  const active = activeTasks();
+  const urgent = active.filter(item => item.priority === 'P0');
+  const unowned = active.filter(item => missingOwner(item.owner)).length;
+  const named = active.filter(confirmed).length;
+  const tentative = active.length - unowned - named;
+  const owners = new Map();
+
+  get('total').textContent = active.length;
+  get('urgent-count').textContent = urgent.length;
+  get('unowned-count').textContent = unowned;
+  get('named-count').textContent = named;
+  get('urgent-owner-note').textContent = '담당 확인 필요 ' + urgent.filter(item=>!confirmed(item)).length + '건';
+  get('owner-note').textContent = '임시 담당 ' + tentative + '건을 포함합니다. 완료 건은 집계에서 제외합니다.';
+  get('priority-note').textContent = ['P0','P1','P2'].map(priority=>priority+' '+active.filter(task=>task.priority===priority).length).join(' · ');
+  get('last-sync').textContent = '최근 불러옴 ' + new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
+
+  const urgentRows = urgent.map(item=>{
+    const line=element('li');
+    const link=button('urgent-row','',()=>showTask(item));
+    const text=element('span');
+    text.append(element('span','urgent-title',item.name),element('span','urgent-meta',item.owner||'담당 미정'));
+    link.append(element('span','when','P0'),text,element('span','arrow','›'));
+    line.append(link);
+    return line;
   });
-  const rows = matches.map(item => {
-    const row = document.createElement('tr');
-    const detail = cell();
-    const title = document.createElement('span');
-    title.className = 'task-name';
-    title.textContent = item.name;
-    const next = document.createElement('span');
-    next.className = 'task-action';
-    next.textContent = item.action;
-    detail.append(title, next);
-    const status = document.createElement('select');
-    status.setAttribute('aria-label', item.name + ' 진행 상태');
-    dropdown(status, statuses.includes(item.status) ? statuses : [item.status, ...statuses]);
-    status.value = item.status;
-    status.addEventListener('change', () => changeStatus(item, status));
-    const statusCell = cell();
-    statusCell.append(status);
-    const edit = document.createElement('button');
-    edit.type = 'button';
-    edit.textContent = '내용 수정';
-    edit.setAttribute('aria-label', item.name + ' 내용 수정');
-    edit.addEventListener('click', () => editTask(item));
-    const editCell = cell();
-    editCell.append(edit);
-    row.append(cell(item.priority), detail, statusCell, cell(item.owner || '미정'), cell(item.project), cell(item.difficulty || '—'), cell(item.size || '—'), editCell);
-    return row;
-  });
-  get('tasks').replaceChildren(...rows);
-  get('count').textContent = matches.length + '건 표시';
-  for (const [id, field] of [['owners', 'owner'], ['projects', 'project']]) {
-    const choices = [...new Set(tasks.map(task => task[field]).filter(Boolean))].sort(collator.compare);
-    get(id).replaceChildren(...choices.map(choice => new Option(choice, choice)));
+  get('urgent-list').replaceChildren(...(urgentRows.length?urgentRows:[element('li','small','오늘 우선 확인할 업무가 없습니다.')]));
+
+  for(const task of active) {
+    const owner=missingOwner(task.owner)?'@unowned':ownerName(task);
+    owners.set(owner,(owners.get(owner)??0)+1);
   }
+  const grouped=[...owners].sort((a,b)=>b[1]-a[1]||collator.compare(a[0],b[0]));
+  const ownerBars=grouped.map(([owner,count])=>{
+    const label=owner==='@unowned'?'미정·재지정':owner;
+    const node=button(owner==='@unowned'?'owner-row unowned':'owner-row','',()=>showTasks({filters:{'owner-filter':owner}}));
+    node.setAttribute('aria-label',label+' '+count+'건 보기');
+    const track=element('span','track');
+    track.setAttribute('aria-hidden','true');
+    const fill=element('span','fill');
+    fill.style.width=count/grouped[0][1]*100+'%';
+    track.append(fill);
+    node.append(element('span','owner-name',label),track,element('span','owner-count',String(count)));
+    return node;
+  });
+  get('owner-overview').replaceChildren(...ownerBars);
+  const dependencies=activeDependencies.flatMap(([id,label])=>{
+    const task=active.find(item=>item.id===id);
+    if(!task)return [];
+    const node=element('div','dep');
+    node.append(button('',label,()=>showTask(task)),element('p','dependency-text',task.name));
+    return [node];
+  });
+  get('dependencies').hidden=!dependencies.length;
+  get('dependency-list').replaceChildren(...dependencies);
+  replaceOptions(get('project-filter'),[['모든 프로젝트','']],[...new Set(tasks.map(task=>task.project).filter(Boolean))].sort(collator.compare));
+  replaceOptions(get('owner-filter'),[['모든 담당자',''],['미정·재지정','@unowned'],['주담당 확인','@confirmed']],
+    [...new Set(tasks.map(ownerName).filter(name=>!missingOwner(name)))].sort(collator.compare));
+  get('projects').replaceChildren(...[...new Set(tasks.map(task=>task.project).filter(Boolean))].sort(collator.compare).map(name=>new Option(name,name)));
+  render();
+}
+
+function sheetLink(label,gid,row,endColumn) {
+  const link=element('a','',label);
+  link.href='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(boardFileId)+'/edit#gid='+gid+'&range=A'+row+':'+endColumn+row;
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  return link;
+}
+
+function taskRow(item,open) {
+  const box=element('details','task');
+  box.dataset.taskId=item.id;
+  box.open=open;
+  const summary=element('summary');
+  const title=element('span','task-label');
+  const owner=item.owner||'미정';
+  title.append(element('span','task-title',item.name),element('span','task-status '+(statusStyles[item.status]??'unknown'),item.status));
+  summary.append(element('span','pri '+(/^[P][012]$/.test(item.priority)?item.priority:''),item.priority||'—'),title,
+    element('span','task-project',item.project),element('span','task-owner',owner),element('span','fold'));
+  const detail=element('div','detail');
+  const metadata=element('div','task-metadata sub');
+  metadata.append(element('span','',item.project+' · '+owner),element('span','','난이도 '+(item.difficulty||'미평가')),
+    element('span','','업무 크기 '+(item.size||'미평가')));
+  detail.append(element('p','detail-label','다음 행동'),element('p','task-action',item.action||'등록된 다음 행동이 없습니다.'),metadata);
+  const sources=element('ul','task-sources');
+  const row=element('li');
+  row.append(sheetLink('공유 상황판 원본 업무 행',12071207,item.row,'I'));
+  sources.append(row);
+  const references=[...(item.action.matchAll(/업무대장\s*([0-9·, ]+)\s*행/g))].flatMap(match=>match[1].match(/\d+/g)??[]);
+  for(const value of new Set(references)){
+    const source=element('li');
+    source.append(sheetLink('업무대장 '+value+'행',521748375,value,'J'));
+    sources.append(source);
+  }
+  detail.append(element('p','detail-label','출처'),sources);
+
+  const edit=element('div','assignment');
+  const label=element('label','','진행 상태');
+  const status=element('select');
+  status.setAttribute('aria-label',item.name+' 진행 상태');
+  dropdown(status,statuses.includes(item.status)?statuses:[item.status,...statuses]);
+  status.value=item.status;
+  status.addEventListener('change',()=>changeStatus(item,status));
+  label.append(status);
+  const editButton=button('secondary','내용 수정',()=>editTask(item));
+  editButton.setAttribute('aria-label',item.name+' 내용 수정');
+  edit.append(label,editButton);
+  detail.append(edit);
+  box.append(summary,detail);
+  return box;
+}
+
+function render(openId) {
+  const open=new Set([...get('tasks').querySelectorAll('details[open]')].map(item=>item.dataset.taskId));
+  if(openId)open.add(openId);
+  const query=get('search').value.trim().toLocaleLowerCase('ko');
+  const sort=get('sort').value;
+  const filter=statusFilter.value;
+  const project=get('project-filter').value;
+  const owner=get('owner-filter').value;
+  const priority=get('priority-filter').value;
+  const totals=new Map();
+  for(const task of tasks)totals.set(task.status,(totals.get(task.status)??0)+1);
+  get('status-overview').replaceChildren(...statuses.map(status=>{
+    const node=button('',status+' '+(totals.get(status)??0),()=>{
+      statusFilter.value=filter===status?'':status;
+      render();
+    });
+    node.setAttribute('aria-pressed',String(filter===status));
+    return node;
+  }));
+  const matches=tasks.filter(item=>{
+    const showOwner=!owner || (owner==='@unowned' ? missingOwner(item.owner) : owner==='@confirmed' ? confirmed(item) : ownerName(item)===owner);
+    return showOwner && (!project||item.project===project) && (!priority||item.priority===priority)
+      && (filter==='all'||(filter?item.status===filter:item.status!=='완료'))
+      && [item.name,item.owner,item.project,item.action].some(value=>value.toLocaleLowerCase('ko').includes(query));
+  });
+  const order=ratingOrders[sort];
+  matches.sort((a,b)=>{
+    const diff=order?order.indexOf(b[sort])-order.indexOf(a[sort]):collator.compare(a[sort],b[sort]);
+    return diff||collator.compare(a.priority,b.priority)||collator.compare(a.name,b.name);
+  });
+  get('tasks').replaceChildren(...matches.map(item=>taskRow(item,open.has(item.id))));
+  get('count').textContent=matches.length?matches.length+'건 표시':'조건에 해당하는 업무가 없습니다.';
+}
+
+function updateNewOwner() {
+  const adding=form.elements.owner.value==='@new';
+  get('new-owner').hidden=!adding;
+  form.elements.newOwner.required=adding;
 }
 
 dropdown(statusFilter, statuses);
@@ -229,10 +385,14 @@ for (const [index, hours] of ['2시간 이하', '2시간 초과~8시간', '8시�
 get('connect').addEventListener('click', () => tokenClient.requestAccessToken({ prompt: 'select_account' }));
 get('disconnect').addEventListener('click', () => {
   board = null;
+  boardFileId = '';
   tasks = [];
-  get('search').value = '';
-  render();
+  resetFilters();
+  get('save-feedback').textContent = '';
+  syncDashboard();
   get('workspace').hidden = true;
+  get('kpis').hidden = true;
+  get('last-sync').hidden = true;
   get('refresh').hidden = true;
   get('disconnect').hidden = true;
   get('connect').hidden = false;
@@ -243,7 +403,7 @@ get('refresh').addEventListener('click', async () => {
   setBusy(true);
   try {
     tasks = await board.read();
-    render();
+    syncDashboard();
     notice('Google Sheets의 최신 내용을 불러왔습니다.');
   } catch (error) {
     notice(error.message, true);
@@ -251,9 +411,16 @@ get('refresh').addEventListener('click', async () => {
     setBusy(false);
   }
 });
-get('search').addEventListener('input', render);
-get('sort').addEventListener('change', render);
-statusFilter.addEventListener('change', render);
+get('search').addEventListener('input',()=>render());
+for(const id of ['sort','filter-status','project-filter','owner-filter','priority-filter']) {
+  get(id).addEventListener('change',()=>render());
+}
+get('reset').addEventListener('click',()=>showTasks());
+get('all-metric').addEventListener('click',()=>showTasks());
+get('urgent-metric').addEventListener('click',()=>showTasks({filters:{'priority-filter':'P0'}}));
+get('unowned-metric').addEventListener('click',()=>showTasks({filters:{'owner-filter':'@unowned'}}));
+get('named-metric').addEventListener('click',()=>showTasks({filters:{'owner-filter':'@confirmed'}}));
+form.elements.owner.addEventListener('change',updateNewOwner);
 get('new-task').addEventListener('click', () => editTask(null));
 get('cancel').addEventListener('click', () => editor.close());
 editor.addEventListener('cancel', event => {
@@ -267,13 +434,21 @@ form.addEventListener('submit', async event => {
     get('editor-error').textContent = '업무명과 프로젝트를 입력해 주세요.';
     return;
   }
+  if(fields.owner==='@new'){
+    if(!fields.newOwner){
+      get('editor-error').textContent='새 주담당 이름을 입력해 주세요.';
+      return;
+    }
+    fields.owner=fields.newOwner;
+  }
+  delete fields.newOwner;
   setBusy(true);
   get('editor-error').textContent = '';
   try {
     const saved = draft.original ? await board.update(draft.original, fields) : await board.create({ id: draft.id, ...fields });
     replaceTask(saved);
     editor.close();
-    notice(saved.name + ' · Google Sheets 저장을 확인했습니다.');
+    get('save-feedback').textContent = saved.name + ' · Google Sheets 저장을 확인했습니다.';
   } catch (error) {
     get('editor-error').textContent = error.message;
   } finally {

@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>팀 업무 상황판</title>
+<style>
+:root{color-scheme:light;--ink:#172331;--muted:#526070;--line:#e2e7eb;--surface:#fff;--bg:#f3f5f7;--navy:#122338;--accent:#1c5b87;--accent-soft:#e9f1f8;--urgent:#9e3522;--urgent-soft:#fbece6;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent);text-underline-offset:3px}
+button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #347eb1;outline-offset:3px}
+.shell{width:min(1232px,calc(100% - 72px));margin:auto}
+.top{background:var(--navy);color:white}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 0;border-bottom:1px solid #3a4a5d}
+.brand{font-size:16px;font-weight:720}
+.date{color:#c4d4e4;font-size:13px;font-weight:640;white-space:nowrap}
+.intro{padding:29px 0 28px}
+h1,h2,h3,p{margin:0} h1{font-size:clamp(32px,5vw,51px);letter-spacing:-.065em;line-height:1.13}
+.intro p{margin-top:12px;color:#d5e0eb;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:23px}
+.metric{display:block;text-align:left;padding:0 22px 5px;border:0;border-left:1px solid #405066;background:transparent;color:#f0f6fc;min-width:0}
+.metric:first-child{border-left:0;padding-left:0}.metric:hover strong{text-decoration:underline;text-underline-offset:5px}
+.metric span{display:block;color:#cfdae7;font-weight:650;font-size:13px}.metric strong{display:block;font-size:clamp(25px,4vw,39px);line-height:1.16;letter-spacing:-.045em;font-variant-numeric:tabular-nums}.metric[data-priority="P0"] strong{color:#ffb193}
+main{padding:23px 0 48px}.overview{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(310px,1fr);gap:18px;align-items:stretch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 23px}
+.panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+h2{font-size:22px;line-height:1.25;letter-spacing:-.045em}
+.small,.sub{font-size:13px;color:var(--muted)}.small{margin-top:8px}
+.urgent-list{list-style:none;margin:0;padding:0}
+.urgent-row{display:grid;grid-template-columns:65px minmax(0,1fr) 24px;align-items:center;gap:12px;width:100%;padding:11px 2px;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent}
+.urgent-list li:last-child .urgent-row{border-bottom:0}.urgent-row:hover,.owner-row:hover{background:#f4f8fb}
+.when{width:max-content;background:var(--urgent-soft);color:var(--urgent);padding:3px 7px;border-radius:5px;font-size:12px;font-weight:720}
+.urgent-title{font-weight:730;display:block}.urgent-meta{display:block;font-size:12px;color:var(--muted);margin-top:1px}.arrow{text-align:center;color:var(--accent);font-size:18px}
+.owners{display:grid;gap:2px}.owner-row{display:grid;grid-template-columns:84px minmax(0,1fr) 31px;gap:10px;align-items:center;border:0;background:none;width:100%;padding:4px 3px;text-align:left;font-weight:620;font-size:13px;border-radius:4px;min-height:27px}
+.owner-count{text-align:right;font-variant-numeric:tabular-nums}.track{height:9px;background:#edf1f4;border-radius:3px;overflow:hidden}.fill{display:block;height:100%;background:#6295ba;border-radius:3px}.unowned .fill{background:#bb6652}.unowned .owner-name{color:var(--urgent)}
+.dependencies,.items{margin-top:18px}.dep-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:13px}.dep{padding:2px 0 2px 12px;border-left:3px solid #9ab6cc}.dep button{padding:0;border:0;background:none;text-align:left;font-weight:750;text-decoration:underline;text-underline-offset:3px}.dep p{margin-top:5px;font-size:13px;color:var(--muted)}
+.items{scroll-margin-top:18px}.filters{display:grid;grid-template-columns:minmax(180px,1.35fr) repeat(5,minmax(0,1fr)) auto;gap:8px;align-items:end;margin:15px 0 11px}
+.filters label span{display:block;font-size:12px;font-weight:690;margin-bottom:4px;color:var(--muted)}
+.filters input,.filters select,.reset{width:100%;min-width:0;border:1px solid #cbd5de;background:#fff;border-radius:7px;padding:8px 10px;min-height:41px}.reset{color:var(--accent);white-space:nowrap}.result{color:var(--muted);font-size:13px;margin:5px 0}
+.task{border-bottom:1px solid var(--line)}.task:last-child{border-bottom:0}
+.task summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:46px minmax(0,1fr) 108px 76px 17px;align-items:center;gap:12px;padding:13px 3px}
+.task summary::-webkit-details-marker{display:none}.task summary:hover{background:#f4f8fb}.task[open] summary{background:#f4f8fb}
+.pri{width:max-content;font-weight:760;font-size:12px;padding:3px 6px;border-radius:5px;background:#edf1f6}.pri.P0{background:var(--urgent-soft);color:var(--urgent)}.pri.P1{background:var(--accent-soft);color:var(--accent)}
+.task-title{font-weight:690}.task-status{display:inline-block;vertical-align:baseline;margin-inline-start:7px;padding:2px 6px;border-radius:5px;background:#edf1f6;color:#344961;white-space:nowrap;font-size:12px;font-weight:690}.task-status.doing{background:#e1effa;color:#145279}.task-status.waiting{background:#fff0d4;color:#754b14}.task-status.done{background:#e3f2e9;color:#226246}.task-status.unknown{color:#4a5968}.status-overview{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}.status-overview button{border:1px solid #cbd5de;border-radius:6px;background:#fff;color:var(--ink);padding:4px 8px;font-size:12px}.status-overview button[aria-pressed="true"]{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}.task-project,.task-owner{font-size:13px;color:var(--muted)}.fold{color:var(--accent);font-weight:710}.task .fold::before{content:"+"}.task[open] .fold::before{content:"−"}
+.task[open]{outline:1px solid #cbd9e4;border-radius:9px;background:#f4f8fb;overflow:hidden;margin:6px 0}.task[open] summary{padding-left:12px;padding-right:12px}.detail{margin:0;padding:12px 14px 15px;border-top:1px solid #dbe6ef;overflow-wrap:anywhere}.detail p{margin:0 0 5px}.detail p:last-child{margin:0}
+.tools{display:flex;align-items:center;gap:12px}.export{border:1px solid #72869b;border-radius:7px;background:transparent;color:#fff;padding:6px 10px;font-size:13px;white-space:nowrap}.export:hover{background:#2e455d}
+.assignment{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin-top:12px}.assignment label{display:grid;gap:4px;flex:1;min-width:145px;max-width:240px;font-size:13px;font-weight:690}
+.feedback:empty{display:none}.feedback{margin:7px 0;padding:6px 9px;background:var(--accent-soft);color:#16466a;border-radius:5px}
+@media(max-width:850px){.shell{width:calc(100% - 36px)}.overview{grid-template-columns:1fr}.dep-list{grid-template-columns:1fr}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.task summary{grid-template-columns:37px minmax(0,1fr) 70px 15px;gap:7px}.task-project{display:none}}
+@media(max-width:450px){.shell{width:calc(100% - 24px)}.intro{padding:19px 0}.topbar{padding:11px 0}.tools{gap:7px}.date{font-size:11px}.export{font-size:12px;padding:5px 7px}.kpis{grid-template-columns:repeat(2,1fr);gap:13px 0;padding-bottom:17px}.metric:nth-child(3){border-left:0;padding-left:0}.metric strong{font-size:28px}.panel{padding:15px}.panel-head{align-items:start}.urgent-row{grid-template-columns:52px minmax(0,1fr) 13px;gap:7px}.task summary{font-size:14px}.brand, .intro p{font-size:13px}}
+@media print{.top{background:white;color:var(--ink)}.topbar,.metric{border-color:var(--line)}.date,.intro p,.metric span,.metric strong,.metric[data-priority="P0"] strong{color:var(--ink)}.shell{width:100%}body{background:white}.filters,.export,.assignment{display:none}.panel{break-inside:avoid}}
+
+.detail-label{font-weight:740;font-size:13px;color:var(--accent)}.task-action{white-space:pre-wrap}
+.task-editor label{display:grid;gap:4px;flex:1;min-width:125px;font-weight:690;font-size:13px}
+.task-editor input,.task-editor select,.task-editor textarea{width:100%;min-width:0;border:1px solid #cbd5de;background:white;border-radius:7px;padding:7px 9px;font:inherit;font-weight:450;color:inherit}
+.primary,.secondary,.assignment .secondary{border:1px solid var(--accent);border-radius:7px;padding:7px 11px;font-weight:680;white-space:nowrap}.primary,.assignment .primary{background:var(--accent);color:white}.secondary,.assignment .secondary{background:white;color:var(--accent)}
+.work-heading{align-items:center}dialog{color:var(--ink);border:1px solid var(--line);padding:0;border-radius:14px;width:min(530px,calc(100% - 32px));max-height:calc(100% - 24px)}dialog::backdrop{background:#14233585}.task-editor{padding:22px;display:grid;gap:13px}.editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.editor-grid label{min-width:0}.editor-actions{display:flex;justify-content:flex-end;gap:8px}
+@media(max-width:450px){.task-editor{padding:16px}.assignment{align-items:end}.work-heading .sub{font-size:11px}}
+.task-sources{margin:0 0 10px;padding-inline-start:20px;color:var(--accent);font-size:.88rem}.task-sources li+li{margin-block-start:4px}
+
+[hidden] { display: none !important; }
+.tools { flex-wrap: wrap; justify-content: flex-end; }
+.tools .export { text-decoration: none; }
+#notice { margin: 0 0 13px; color: var(--muted); }
+#notice.error, #editor-error { color: var(--urgent); }
+#editor-error:empty { display: none; }
+button:disabled { cursor: default; opacity: .65; }
+.task-owner, .task-project { overflow-wrap: anywhere; }
+.task-label { min-width: 0; overflow-wrap: anywhere; }
+.task-status { margin-inline-start: 6px; }
+.task-metadata { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 5px 0 12px; }
+.task-metadata a { white-space: nowrap; }
+.dep .dependency-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.task-editor .sub { margin: 0; font-weight: 450; }
+#new-owner { margin-top: 6px; }
+@media (max-width: 500px) {
+  .topbar { align-items: start; flex-direction: column; gap: 8px; }
+  .tools { justify-content: flex-start; }
+  .filters label:first-child { grid-column: 1 / -1; }
+  .work-heading .primary { padding: 6px 9px; }
+}
+.assignment select {
+  min-width: 140px;
+  border: 1px solid #cbd5de;
+  border-radius: 7px;
+  padding: 7px 9px;
+  background: white;
+}
+
+</style>
+<base target="_top">
+</head>
+<body>
+<header class="top">
+  <div class="shell">
+    <div class="topbar">
+      <span class="brand">플랫폼팀 · 내부용</span>
+      <div class="tools">
+        <span id="last-sync" class="date" hidden></span>
+        <a class="export" href="https://dongwonlee222.github.io/platform-team-workboard-web/">공개 요약</a>
+        <button id="refresh" class="export" type="button" hidden>새로고침</button>
+      </div>
+    </div>
+    <div class="intro">
+      <h1>업무 상황판</h1>
+      <p>플랫폼팀 업무의 우선순위, 담당 분포와 다음 작업을 볼 수 있습니다.</p>
+    </div>
+    <div id="kpis" class="kpis" aria-label="업무 요약" hidden>
+      <button class="metric" id="all-metric" type="button"><span>남은 업무</span><strong id="total"></strong></button>
+      <button class="metric" id="urgent-metric" data-priority="P0" type="button"><span>오늘 확인 · P0</span><strong id="urgent-count"></strong></button>
+      <button class="metric" id="unowned-metric" type="button"><span>담당 미정·재지정</span><strong id="unowned-count"></strong></button>
+      <button class="metric" id="named-metric" type="button"><span>주담당 확인</span><strong id="named-count"></strong></button>
+    </div>
+  </div>
+</header>
+<main class="shell">
+  <p id="notice" role="status">공용 업무대장을 불러오는 중입니다.</p>
+  <div id="workspace" hidden>
+    <section class="overview" aria-label="오늘의 우선순위와 담당 분포">
+      <section class="panel" aria-labelledby="today-title">
+        <div class="panel-head"><h2 id="today-title">오늘 결정할 일</h2><span id="urgent-owner-note" class="sub"></span></div>
+        <ul id="urgent-list" class="urgent-list"></ul>
+      </section>
+      <section class="panel" aria-labelledby="owners-title">
+        <div class="panel-head"><h2 id="owners-title">담당자별 업무</h2><span class="sub">안건 수</span></div>
+        <div id="owner-overview" class="owners"></div>
+        <p id="owner-note" class="small"></p>
+      </section>
+    </section>
+    <section id="dependencies" class="panel dependencies" aria-labelledby="deps-title" hidden>
+      <div class="panel-head"><h2 id="deps-title">다음 작업을 막는 일</h2></div>
+      <div id="dependency-list" class="dep-list"></div>
+    </section>
+    <section id="work" class="panel items" aria-labelledby="work-title">
+      <div class="panel-head work-heading">
+        <div><h2 id="work-title">업무 목록</h2><span id="priority-note" class="sub"></span></div>
+        <button id="new-task" type="button" class="primary">신규 등록</button>
+      </div>
+      <div id="status-overview" class="status-overview" role="group" aria-label="상태별 업무 건수"></div>
+      <div class="filters" role="group" aria-label="업무 필터">
+        <label><span>검색</span><input id="search" type="search" placeholder="업무명, 주담당, 다음 행동"></label>
+        <label><span>프로젝트</span><select id="project-filter" aria-label="프로젝트 필터"><option value="">모든 프로젝트</option></select></label>
+        <label><span>주담당</span><select id="owner-filter" aria-label="주담당 필터"><option value="">모든 담당자</option><option value="@unowned">미정·재지정</option><option value="@confirmed">주담당 확인</option></select></label>
+        <label><span>우선순위</span><select id="priority-filter" aria-label="우선순위 필터"><option value="">모든 우선순위</option><option>P0</option><option>P1</option><option>P2</option></select></label>
+        <label><span>진행 상태</span><select id="filter-status" aria-label="진행 상태 필터"><option value="">미완료 전체</option><option value="all">전체 (완료 포함)</option></select></label>
+        <label><span>정렬</span><select id="sort" aria-label="정렬"><option value="priority">우선순위순</option><option value="owner">담당자순</option><option value="project">프로젝트순</option><option value="name">업무명순</option><option value="difficulty">난이도 높은 순</option><option value="size">업무 크기 큰 순</option></select></label>
+        <button id="reset" class="reset" type="button">초기화</button>
+      </div>
+      <p id="count" class="result" aria-live="polite"></p>
+      <p id="save-feedback" class="feedback" role="status"></p>
+      <div id="tasks"></div>
+    </section>
+  </div>
+</main>
+<dialog id="editor" aria-labelledby="editor-title">
+  <form id="task-form" class="task-editor">
+    <h2 id="editor-title">업무 수정</h2>
+    <label>업무명<input name="name" required maxlength="120"></label>
+    <div class="editor-grid">
+      <label>우선순위<select name="priority" aria-label="우선순위"><option>P0</option><option>P1</option><option>P2</option></select></label>
+      <label>진행 상태<select name="status" aria-label="진행 상태"></select></label>
+    </div>
+    <div class="editor-grid">
+      <label>주담당<select name="owner" aria-label="주담당 선택"></select></label>
+      <label>프로젝트<input name="project" list="projects" required maxlength="80"></label>
+    </div>
+    <label id="new-owner" hidden>새 주담당<input name="newOwner" maxlength="40"></label>
+    <div class="editor-grid">
+      <label>난이도<select name="difficulty" aria-label="난이도" aria-describedby="difficulty-help"><option value="">미평가</option></select><span class="sub" id="difficulty-help">절차대로 처리 · 검수·협의 필요 · 방법이나 연동이 불확실</span></label>
+      <label>업무 크기<select name="size" aria-label="업무 크기" aria-describedby="size-help"><option value="">미평가</option></select><span class="sub" id="size-help">실제 작업 시간 합계. 답변·승인 대기는 제외</span></label>
+    </div>
+    <datalist id="projects"></datalist>
+    <label>다음 행동<textarea name="action" rows="4" maxlength="1200"></textarea></label>
+    <p id="editor-error" role="alert"></p>
+    <div class="editor-actions"><button type="button" id="cancel" class="secondary">취소</button><button type="submit" id="save" class="primary">Google Sheets에 저장</button></div>
+  </form>
+</dialog>
+<script>
+const statuses = ['상태 미정', '시작 전', '진행 중', '대기', '완료'];
+const difficulties = ['낮음', '보통', '높음'];
+const sizes = ['S', 'M', 'L', 'XL'];
+
+const get = id => document.getElementById(id);
+const form = get('task-form');
+const editor = get('editor');
+const statusFilter = get('filter-status');
+let tasks = [];
+let board = null;
+let boardFileId = '';
+let draft = null;
+let busy = false;
+let canEdit = false;
+
+function notice(message, error = false) {
+  get('notice').textContent = message;
+  get('notice').classList.toggle('error', error);
+}
+
+function dropdown(target, values) {
+  for (const value of values) target.add(new Option(value, value));
+}
+
+
+function server(method, ...args) {
+  return new Promise((resolve, reject) => {
+    google.script.run.withSuccessHandler(resolve)
+      .withFailureHandler(error => reject(Error(error.message || '공용 업무대장 연결에 실패했습니다.')))
+      [method](...args);
+  });
+}
+
+async function initialize() {
+  setBusy(true);
+  try {
+    const payload = await server('readBoard');
+    tasks = payload.tasks;
+    boardFileId = payload.spreadsheetId;
+    canEdit = payload.canEdit;
+    board = {
+      read: async () => (await server('readBoard')).tasks,
+      update: (previous, fields) => server('updateBoardTask', previous, fields),
+      create: fields => server('createBoardTask', fields),
+    };
+    for (const id of ['workspace', 'kpis', 'last-sync', 'refresh']) get(id).hidden = false;
+    get('new-task').hidden = !canEdit;
+    notice(canEdit ? '' : '이 계정은 업무대장을 열람할 수 있습니다.');
+    syncDashboard();
+  } catch (error) {
+    notice(error.message, true);
+  } finally {
+    setBusy(false);
+  }
+}
+
+function setBusy(value) {
+  busy = value;
+  for (const id of ['new-task', 'refresh', 'save', 'cancel']) get(id).disabled = value;
+  get('tasks').setAttribute('aria-busy', String(value));
+}
+
+function element(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value !== undefined) node.textContent = value;
+  return node;
+}
+
+function button(className, label, click) {
+  const node = element('button', className, label);
+  node.type = 'button';
+  node.addEventListener('click', click);
+  return node;
+}
+
+function editTask(item) {
+  if (busy || !canEdit) return;
+  draft = {
+    original: item,
+    id: item?.id ?? 'web-' + crypto.randomUUID(),
+  };
+  get('editor-title').textContent = item ? '업무 수정' : '신규 업무 등록';
+  get('editor-error').textContent = '';
+  const ownerInput = form.elements.owner;
+  const names = new Set(tasks.flatMap(task => [task.owner, ownerName(task)]).filter(name => !missingOwner(name)));
+  ownerInput.replaceChildren(new Option('담당 미정', ''), new Option('미정', '미정'), new Option('재지정 필요', '재지정'));
+  dropdown(ownerInput, [...names].sort(collator.compare));
+  ownerInput.add(new Option('새 주담당 입력', '@new'));
+  const values = item ?? { name: '', project: get('project-filter').value, priority: get('priority-filter').value || 'P1', status: '시작 전', owner: '', action: '' };
+  for (const input of form.elements) if (input.name) input.value = values[input.name] ?? '';
+  if (!form.elements.status.value) form.elements.status.value = '상태 미정';
+  updateNewOwner();
+  editor.showModal();
+  form.elements.name.focus();
+}
+
+function replaceTask(updated) {
+  const index = tasks.findIndex(item => item.id === updated.id);
+  if (index === -1) tasks.push(updated);
+  else tasks[index] = updated;
+  syncDashboard();
+}
+
+async function changeStatus(item, select) {
+  if (busy) {
+    select.value = item.status;
+    return;
+  }
+  setBusy(true);
+  select.disabled = true;
+  try {
+    const saved = await board.update(item, { status: select.value });
+    replaceTask(saved);
+    get('save-feedback').textContent = saved.name + ' · ' + saved.status + ' 상태를 저장했습니다.';
+  } catch (error) {
+    select.value = item.status;
+    notice(error.message, true);
+  } finally {
+    select.disabled = false;
+    setBusy(false);
+  }
+}
+
+const collator = new Intl.Collator('ko-KR', { numeric: true });
+const ratingOrders = { difficulty: difficulties, size: sizes };
+const statusStyles = { '상태 미정':'unknown', '시작 전':'todo', '진행 중':'doing', '대기':'waiting', '완료':'done' };
+const missingOwner = name => !name || name === '미정' || name === '재지정';
+const ownerName = task => task.owner.replace(/\s*\(임시\)$/, '');
+const confirmed = task => !missingOwner(task.owner) && task.owner === ownerName(task);
+const activeTasks = () => tasks.filter(task => task.status !== '완료');
+const activeDependencies = [
+  ['task-16', '재고 확정 → 광고 게시'],
+  ['task-21', '운영 인증 → 교환 테스트 → 오픈'],
+  ['task-20', '실기기 검증 → 광고 운영 전환'],
+];
+
+function resetFilters() {
+  for (const id of ['search', 'project-filter', 'owner-filter', 'priority-filter', 'filter-status']) get(id).value = '';
+  get('sort').value = 'priority';
+}
+
+function showTasks(options = {}) {
+  resetFilters();
+  for (const [id, value] of Object.entries(options.filters ?? {})) get(id).value = value;
+  render(options.open);
+  get('work').scrollIntoView({ block:'start' });
+}
+
+function showTask(item) {
+  showTasks({ filters:{ search:item.name, 'filter-status':item.status==='완료'?'완료':'' }, open:item.id });
+}
+
+function replaceOptions(select, defaults, values) {
+  const selected = select.value;
+  select.replaceChildren(...defaults.map(([label,value])=>new Option(label,value)));
+  dropdown(select, values);
+  select.value = Array.from(select.options).some(option=>option.value===selected)?selected:'';
+}
+
+function syncDashboard() {
+  const active = activeTasks();
+  const urgent = active.filter(item => item.priority === 'P0');
+  const unowned = active.filter(item => missingOwner(item.owner)).length;
+  const named = active.filter(confirmed).length;
+  const tentative = active.length - unowned - named;
+  const owners = new Map();
+
+  get('total').textContent = active.length;
+  get('urgent-count').textContent = urgent.length;
+  get('unowned-count').textContent = unowned;
+  get('named-count').textContent = named;
+  get('urgent-owner-note').textContent = '담당 확인 필요 ' + urgent.filter(item=>!confirmed(item)).length + '건';
+  get('owner-note').textContent = '임시 담당 ' + tentative + '건을 포함합니다. 완료 건은 집계에서 제외합니다.';
+  get('priority-note').textContent = ['P0','P1','P2'].map(priority=>priority+' '+active.filter(task=>task.priority===priority).length).join(' · ');
+  get('last-sync').textContent = '최근 불러옴 ' + new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
+
+  const urgentRows = urgent.map(item=>{
+    const line=element('li');
+    const link=button('urgent-row','',()=>showTask(item));
+    const text=element('span');
+    text.append(element('span','urgent-title',item.name),element('span','urgent-meta',item.owner||'담당 미정'));
+    link.append(element('span','when','P0'),text,element('span','arrow','›'));
+    line.append(link);
+    return line;
+  });
+  get('urgent-list').replaceChildren(...(urgentRows.length?urgentRows:[element('li','small','오늘 우선 확인할 업무가 없습니다.')]));
+
+  for(const task of active) {
+    const owner=missingOwner(task.owner)?'@unowned':ownerName(task);
+    owners.set(owner,(owners.get(owner)??0)+1);
+  }
+  const grouped=[...owners].sort((a,b)=>b[1]-a[1]||collator.compare(a[0],b[0]));
+  const ownerBars=grouped.map(([owner,count])=>{
+    const label=owner==='@unowned'?'미정·재지정':owner;
+    const node=button(owner==='@unowned'?'owner-row unowned':'owner-row','',()=>showTasks({filters:{'owner-filter':owner}}));
+    node.setAttribute('aria-label',label+' '+count+'건 보기');
+    const track=element('span','track');
+    track.setAttribute('aria-hidden','true');
+    const fill=element('span','fill');
+    fill.style.width=count/grouped[0][1]*100+'%';
+    track.append(fill);
+    node.append(element('span','owner-name',label),track,element('span','owner-count',String(count)));
+    return node;
+  });
+  get('owner-overview').replaceChildren(...ownerBars);
+  const dependencies=activeDependencies.flatMap(([id,label])=>{
+    const task=active.find(item=>item.id===id);
+    if(!task)return [];
+    const node=element('div','dep');
+    node.append(button('',label,()=>showTask(task)),element('p','dependency-text',task.name));
+    return [node];
+  });
+  get('dependencies').hidden=!dependencies.length;
+  get('dependency-list').replaceChildren(...dependencies);
+  replaceOptions(get('project-filter'),[['모든 프로젝트','']],[...new Set(tasks.map(task=>task.project).filter(Boolean))].sort(collator.compare));
+  replaceOptions(get('owner-filter'),[['모든 담당자',''],['미정·재지정','@unowned'],['주담당 확인','@confirmed']],
+    [...new Set(tasks.map(ownerName).filter(name=>!missingOwner(name)))].sort(collator.compare));
+  get('projects').replaceChildren(...[...new Set(tasks.map(task=>task.project).filter(Boolean))].sort(collator.compare).map(name=>new Option(name,name)));
+  render();
+}
+
+function sheetLink(label,gid,row,endColumn) {
+  const link=element('a','',label);
+  link.href='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(boardFileId)+'/edit#gid='+gid+'&range=A'+row+':'+endColumn+row;
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  return link;
+}
+
+function taskRow(item,open) {
+  const box=element('details','task');
+  box.dataset.taskId=item.id;
+  box.open=open;
+  const summary=element('summary');
+  const title=element('span','task-label');
+  const owner=item.owner||'미정';
+  title.append(element('span','task-title',item.name),element('span','task-status '+(statusStyles[item.status]??'unknown'),item.status));
+  summary.append(element('span','pri '+(/^[P][012]$/.test(item.priority)?item.priority:''),item.priority||'—'),title,
+    element('span','task-project',item.project),element('span','task-owner',owner),element('span','fold'));
+  const detail=element('div','detail');
+  const metadata=element('div','task-metadata sub');
+  metadata.append(element('span','',item.project+' · '+owner),element('span','','난이도 '+(item.difficulty||'미평가')),
+    element('span','','업무 크기 '+(item.size||'미평가')));
+  detail.append(element('p','detail-label','다음 행동'),element('p','task-action',item.action||'등록된 다음 행동이 없습니다.'),metadata);
+  const sources=element('ul','task-sources');
+  const row=element('li');
+  row.append(sheetLink('공유 상황판 원본 업무 행',12071207,item.row,'I'));
+  sources.append(row);
+  const references=[...(item.action.matchAll(/업무대장\s*([0-9·, ]+)\s*행/g))].flatMap(match=>match[1].match(/\d+/g)??[]);
+  for(const value of new Set(references)){
+    const source=element('li');
+    source.append(sheetLink('업무대장 '+value+'행',521748375,value,'J'));
+    sources.append(source);
+  }
+  detail.append(element('p','detail-label','출처'),sources);
+
+  const edit=element('div','assignment');
+  const label=element('label','','진행 상태');
+  const status=element('select');
+  status.setAttribute('aria-label',item.name+' 진행 상태');
+  dropdown(status,statuses.includes(item.status)?statuses:[item.status,...statuses]);
+  status.value=item.status;
+  status.disabled=!canEdit;
+  status.addEventListener('change',()=>changeStatus(item,status));
+  label.append(status);
+  const editButton=button('secondary','내용 수정',()=>editTask(item));
+  editButton.setAttribute('aria-label',item.name+' 내용 수정');
+  edit.append(label);
+  if(canEdit)edit.append(editButton);
+  detail.append(edit);
+  box.append(summary,detail);
+  return box;
+}
+
+function render(openId) {
+  const open=new Set([...get('tasks').querySelectorAll('details[open]')].map(item=>item.dataset.taskId));
+  if(openId)open.add(openId);
+  const query=get('search').value.trim().toLocaleLowerCase('ko');
+  const sort=get('sort').value;
+  const filter=statusFilter.value;
+  const project=get('project-filter').value;
+  const owner=get('owner-filter').value;
+  const priority=get('priority-filter').value;
+  const totals=new Map();
+  for(const task of tasks)totals.set(task.status,(totals.get(task.status)??0)+1);
+  get('status-overview').replaceChildren(...statuses.map(status=>{
+    const node=button('',status+' '+(totals.get(status)??0),()=>{
+      statusFilter.value=filter===status?'':status;
+      render();
+    });
+    node.setAttribute('aria-pressed',String(filter===status));
+    return node;
+  }));
+  const matches=tasks.filter(item=>{
+    const showOwner=!owner || (owner==='@unowned' ? missingOwner(item.owner) : owner==='@confirmed' ? confirmed(item) : ownerName(item)===owner);
+    return showOwner && (!project||item.project===project) && (!priority||item.priority===priority)
+      && (filter==='all'||(filter?item.status===filter:item.status!=='완료'))
+      && [item.name,item.owner,item.project,item.action].some(value=>value.toLocaleLowerCase('ko').includes(query));
+  });
+  const order=ratingOrders[sort];
+  matches.sort((a,b)=>{
+    const diff=order?order.indexOf(b[sort])-order.indexOf(a[sort]):collator.compare(a[sort],b[sort]);
+    return diff||collator.compare(a.priority,b.priority)||collator.compare(a.name,b.name);
+  });
+  get('tasks').replaceChildren(...matches.map(item=>taskRow(item,open.has(item.id))));
+  get('count').textContent=matches.length?matches.length+'건 표시':'조건에 해당하는 업무가 없습니다.';
+}
+
+function updateNewOwner() {
+  const adding=form.elements.owner.value==='@new';
+  get('new-owner').hidden=!adding;
+  form.elements.newOwner.required=adding;
+}
+
+dropdown(statusFilter, statuses);
+dropdown(form.elements.status, statuses);
+dropdown(form.elements.difficulty, difficulties);
+for (const [index, hours] of ['2시간 이하', '2시간 초과~8시간', '8시간 초과~24시간', '24시간 초과'].entries()) {
+  form.elements.size.add(new Option(sizes[index] + ' · ' + hours, sizes[index]));
+}
+get('refresh').addEventListener('click', async () => {
+  if (busy) return;
+  setBusy(true);
+  try {
+    tasks = await board.read();
+    syncDashboard();
+    notice('Google Sheets의 최신 내용을 불러왔습니다.');
+  } catch (error) {
+    notice(error.message, true);
+  } finally {
+    setBusy(false);
+  }
+});
+get('search').addEventListener('input',()=>render());
+for(const id of ['sort','filter-status','project-filter','owner-filter','priority-filter']) {
+  get(id).addEventListener('change',()=>render());
+}
+get('reset').addEventListener('click',()=>showTasks());
+get('all-metric').addEventListener('click',()=>showTasks());
+get('urgent-metric').addEventListener('click',()=>showTasks({filters:{'priority-filter':'P0'}}));
+get('unowned-metric').addEventListener('click',()=>showTasks({filters:{'owner-filter':'@unowned'}}));
+get('named-metric').addEventListener('click',()=>showTasks({filters:{'owner-filter':'@confirmed'}}));
+form.elements.owner.addEventListener('change',updateNewOwner);
+get('new-task').addEventListener('click', () => editTask(null));
+get('cancel').addEventListener('click', () => editor.close());
+editor.addEventListener('cancel', event => {
+  if (busy) event.preventDefault();
+});
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (busy) return;
+  const fields = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
+  if (!fields.name || !fields.project) {
+    get('editor-error').textContent = '업무명과 프로젝트를 입력해 주세요.';
+    return;
+  }
+  if(fields.owner==='@new'){
+    if(!fields.newOwner){
+      get('editor-error').textContent='새 주담당 이름을 입력해 주세요.';
+      return;
+    }
+    fields.owner=fields.newOwner;
+  }
+  delete fields.newOwner;
+  setBusy(true);
+  get('editor-error').textContent = '';
+  try {
+    const saved = draft.original ? await board.update(draft.original, fields) : await board.create({ id: draft.id, ...fields });
+    replaceTask(saved);
+    editor.close();
+    get('save-feedback').textContent = saved.name + ' · Google Sheets 저장을 확인했습니다.';
+  } catch (error) {
+    get('editor-error').textContent = error.message;
+  } finally {
+    setBusy(false);
+  }
+});
+
+initialize();
+
+</script>
+</body>
+</html>

@@ -1,12 +1,14 @@
 const tab = "'팀 업무 상황판'";
-const headers = ['업무 ID', '우선순위', '업무명', '진행 상태', '주담당', '프로젝트', '다음 행동'];
-const columns = { priority: 'B', name: 'C', status: 'D', owner: 'E', project: 'F', action: 'G' };
+const headers = ['업무 ID', '우선순위', '업무명', '진행 상태', '주담당', '프로젝트', '다음 행동', '난이도', '업무 크기'];
+const columns = { priority: 'B', name: 'C', status: 'D', owner: 'E', project: 'F', action: 'G', difficulty: 'H', size: 'I' };
 
 export const statuses = ['상태 미정', '시작 전', '진행 중', '대기', '완료'];
+export const difficulties = ['낮음', '보통', '높음'];
+export const sizes = ['S', 'M', 'L', 'XL'];
 
 export function connectBoard(fileId, token, fetcher = fetch) {
   const base = 'https://sheets.googleapis.com/v4/spreadsheets/' + encodeURIComponent(fileId) + '/values';
-  const table = encodeURIComponent(tab + '!A1:G');
+  const table = encodeURIComponent(tab + '!A1:I');
 
   async function request(path, method = 'GET', body) {
     const response = await fetcher(base + (path.startsWith(':') ? path : '/' + path), {
@@ -31,12 +33,12 @@ export function connectBoard(fileId, token, fetcher = fetch) {
     const ids = new Set();
     for (const [index, row] of rows.entries()) {
       if (index === 0 || !row.some(value => value !== '')) continue;
-      const [id = '', priority = '', name = '', status = '', owner = '', project = '', action = ''] = row.map(String);
+      const [id = '', priority = '', name = '', status = '', owner = '', project = '', action = '', difficulty = '', size = ''] = row.map(String);
       if (!id || !name || ids.has(id)) {
         throw Error('업무 ID 또는 업무명이 비어 있거나 중복된 행이 있습니다. 공용 업무대장을 확인해 주세요.');
       }
       ids.add(id);
-      tasks.push({ id, row: index + 1, priority, name, status: status || '상태 미정', owner, project, action });
+      tasks.push({ id, row: index + 1, priority, name, status: status || '상태 미정', owner, project, action, difficulty, size });
     }
     return tasks;
   }

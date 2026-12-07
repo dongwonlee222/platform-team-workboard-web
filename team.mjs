@@ -1,5 +1,5 @@
 import { googleConfig } from './google-config.mjs';
-import { connectBoard, statuses } from './sheets-store.mjs';
+import { connectBoard, difficulties, sizes, statuses } from './sheets-store.mjs';
 
 const get = id => document.getElementById(id);
 const form = get('task-form');
@@ -165,6 +165,7 @@ async function changeStatus(item, select) {
 }
 
 const collator = new Intl.Collator('ko-KR', { numeric: true });
+const ratingOrders = { difficulty: difficulties, size: sizes };
 
 function render() {
   const sort = get('sort').value;
@@ -174,7 +175,11 @@ function render() {
     (filter === 'all' || (filter ? item.status === filter : item.status !== '완료')) &&
     [item.name, item.owner, item.project, item.action].some(value => value.toLocaleLowerCase('ko').includes(query)),
   );
-  matches.sort((a, b) => collator.compare(a[sort], b[sort]) || collator.compare(a.priority, b.priority) || collator.compare(a.name, b.name));
+  const order = ratingOrders[sort];
+  matches.sort((a, b) => {
+    const difference = order ? order.indexOf(b[sort]) - order.indexOf(a[sort]) : collator.compare(a[sort], b[sort]);
+    return difference || collator.compare(a.priority, b.priority) || collator.compare(a.name, b.name);
+  });
   const rows = matches.map(item => {
     const row = document.createElement('tr');
     const detail = cell();
@@ -199,7 +204,7 @@ function render() {
     edit.addEventListener('click', () => editTask(item));
     const editCell = cell();
     editCell.append(edit);
-    row.append(cell(item.priority), detail, statusCell, cell(item.owner || '미정'), cell(item.project), editCell);
+    row.append(cell(item.priority), detail, statusCell, cell(item.owner || '미정'), cell(item.project), cell(item.difficulty || '—'), cell(item.size || '—'), editCell);
     return row;
   });
   get('tasks').replaceChildren(...rows);
@@ -212,6 +217,10 @@ function render() {
 
 dropdown(statusFilter, statuses);
 dropdown(form.elements.status, statuses);
+dropdown(form.elements.difficulty, difficulties);
+for (const [index, hours] of ['2시간 이하', '2시간 초과~8시간', '8시간 초과~24시간', '24시간 초과'].entries()) {
+  form.elements.size.add(new Option(sizes[index] + ' · ' + hours, sizes[index]));
+}
 get('connect').addEventListener('click', () => tokenClient.requestAccessToken({ prompt: 'select_account' }));
 get('disconnect').addEventListener('click', () => {
   board = null;

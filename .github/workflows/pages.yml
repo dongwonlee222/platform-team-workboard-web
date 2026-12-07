@@ -27,6 +27,7 @@ jobs:
       - name: Assemble static site
         run: node scripts/build-pages.mjs
         env:
+          WORKBOARD_INTERNAL_WEBAPP_URL: ${{ vars.WORKBOARD_INTERNAL_WEBAPP_URL }}
           WORKBOARD_GOOGLE_CLIENT_ID: ${{ vars.WORKBOARD_GOOGLE_CLIENT_ID }}
           WORKBOARD_GOOGLE_PROJECT_NUMBER: ${{ vars.WORKBOARD_GOOGLE_PROJECT_NUMBER }}
           WORKBOARD_SHEET_FINGERPRINT: ${{ vars.WORKBOARD_SHEET_FINGERPRINT }}

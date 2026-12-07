@@ -32,7 +32,7 @@ function loadScript(url) {
 }
 
 async function initialize() {
-  if (!googleConfig.clientId || !googleConfig.projectNumber || !googleConfig.pickerApiKey) {
+  if (!googleConfig.clientId || !googleConfig.projectNumber || !googleConfig.pickerApiKey || !googleConfig.sheetFingerprint) {
     notice('Google Sheets 연동 설정이 완료되면 이 페이지에서 공용 업무대장을 연결할 수 있습니다.');
     return;
   }
@@ -93,6 +93,11 @@ async function openBoard(fileId, token) {
   if (busy) return;
   setBusy(true);
   try {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(fileId));
+    const fingerprint = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+    if (fingerprint !== googleConfig.sheetFingerprint) {
+      throw Error('플랫폼팀 공용 업무대장을 선택해 주세요.');
+    }
     const connection = connectBoard(fileId, token);
     tasks = await connection.read();
     board = connection;

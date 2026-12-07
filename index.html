@@ -48,29 +48,19 @@ h2{font-size:22px;line-height:1.25;letter-spacing:-.045em}
 .pri{width:max-content;font-weight:760;font-size:12px;padding:3px 6px;border-radius:5px;background:#edf1f6}.pri.P0{background:var(--urgent-soft);color:var(--urgent)}.pri.P1{background:var(--accent-soft);color:var(--accent)}
 .task-title{font-weight:690}.task-project,.task-owner{font-size:13px;color:var(--muted)}.fold{color:var(--accent);font-weight:710}.task .fold::before{content:"+"}.task[open] .fold::before{content:"−"}
 .task[open]{outline:1px solid #cbd9e4;border-radius:9px;background:#f4f8fb;overflow:hidden;margin:6px 0}.task[open] summary{padding-left:12px;padding-right:12px}.detail{margin:0;padding:12px 14px 15px;border-top:1px solid #dbe6ef;overflow-wrap:anywhere}.detail p{margin:0 0 5px}.detail p:last-child{margin:0}
-.more{padding:9px 16px;border:1px solid #cbd5de;background:white;border-radius:7px;margin-top:13px;color:var(--accent)}.more[hidden]{display:none}
 .tools{display:flex;align-items:center;gap:12px}.export{border:1px solid #72869b;border-radius:7px;background:transparent;color:#fff;padding:6px 10px;font-size:13px;white-space:nowrap}.export:hover{background:#2e455d}
-.assignment{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin-top:12px}.assignment label{display:grid;gap:4px;flex:1;min-width:145px;max-width:240px;font-size:13px;font-weight:690}
-.assignment input{min-width:0;background:white;border:1px solid #cbd5de;border-radius:7px;padding:7px 9px;font-weight:400}.assignment button{border:1px solid #1c5b87;border-radius:7px;background:#1c5b87;color:white;padding:7px 11px}.assignment-help{margin-top:7px!important}
-.feedback:empty{display:none}.feedback{margin:7px 0;padding:6px 9px;background:var(--accent-soft);color:#16466a;border-radius:5px}
 .sources{margin-top:17px;color:var(--muted);font-size:13px}.sources summary{cursor:pointer;font-weight:680}.sources ul{padding-left:20px}
 @media(max-width:850px){.shell{width:calc(100% - 36px)}.overview{grid-template-columns:1fr}.dep-list{grid-template-columns:1fr}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.task summary{grid-template-columns:37px minmax(0,1fr) 70px 15px;gap:7px}.task-project{display:none}}
 @media(max-width:450px){.shell{width:calc(100% - 24px)}.intro{padding:19px 0}.topbar{padding:11px 0}.tools{gap:7px}.date{font-size:11px}.export{font-size:12px;padding:5px 7px}.kpis{grid-template-columns:repeat(2,1fr);gap:13px 0;padding-bottom:17px}.metric:nth-child(3){border-left:0;padding-left:0}.metric strong{font-size:28px}.panel{padding:15px}.panel-head{align-items:start}.urgent-row{grid-template-columns:52px minmax(0,1fr) 13px;gap:7px}.task summary{font-size:14px}.brand, .intro p{font-size:13px}}
 @media print{.top{background:white;color:var(--ink)}.topbar,.metric{border-color:var(--line)}.date,.intro p,.metric span,.metric strong,.metric[data-priority="P0"] strong{color:var(--ink)}.shell{width:100%}body{background:white}.filters,.more,.export,.assignment{display:none}.panel{break-inside:avoid}}
 
 .detail-label{font-weight:740;font-size:13px;color:var(--accent)}.task-action{white-space:pre-wrap}
-.owner-input{display:flex;flex-wrap:wrap;gap:8px;flex:1;max-width:360px}.owner-input label[hidden]{display:none}
-.owner-input label,.task-editor label{display:grid;gap:4px;flex:1;min-width:125px;font-weight:690;font-size:13px}
-.owner-input input,.owner-input select,.task-editor input,.task-editor select,.task-editor textarea{width:100%;min-width:0;border:1px solid #cbd5de;background:white;border-radius:7px;padding:7px 9px;font:inherit;font-weight:450;color:inherit}
-.primary,.secondary,.assignment .secondary{border:1px solid var(--accent);border-radius:7px;padding:7px 11px;font-weight:680;white-space:nowrap}.primary,.assignment .primary{background:var(--accent);color:white}.secondary,.assignment .secondary{background:white;color:var(--accent)}
-.work-heading{align-items:center}dialog{color:var(--ink);border:1px solid var(--line);padding:0;border-radius:14px;width:min(530px,calc(100% - 32px));max-height:calc(100% - 24px)}dialog::backdrop{background:#14233585}.task-editor{padding:22px;display:grid;gap:13px}.editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.editor-grid label{min-width:0}.editor-actions{display:flex;justify-content:flex-end;gap:8px}
-@media(max-width:450px){.task-editor{padding:16px}.assignment{align-items:end}.owner-input{flex-basis:100%;max-width:none}.work-heading .sub{font-size:11px}}
-</style>
+.work-heading{align-items:center}.team-link{border:1px solid var(--accent);border-radius:7px;background:var(--accent);color:white;padding:7px 11px;font-weight:680;text-decoration:none;white-space:nowrap}</style>
 </head>
 <body>
 <header class="top">
 <div class="shell">
-  <div class="topbar"><span class="brand">업무 상황판 · 공개용</span><div class="tools"><a class="export" href="team.html">팀 업무 편집</a><time class="date" datetime="2026-12-07">2026.12.07 기준</time><button class="export" id="export-board" type="button">배정본 내려받기</button></div></div>
+  <div class="topbar"><span class="brand">업무 상황판 · 공개용</span><div class="tools"><a class="export" href="team.html">팀 업무 편집</a><time class="date" datetime="2026-12-07">2026.12.07 기준</time><button class="export" id="export-board" type="button">요약 내려받기</button></div></div>
   <div class="intro"><h1>업무 상황판</h1><p>공개용 요약 · 우선순위, 담당 분포와 다음 작업을 볼 수 있습니다.</p></div>
   <div class="kpis" aria-label="업무 요약">
     <button class="metric" id="all-metric"><span>남은 업무</span><strong id="total">49</strong></button>
@@ -101,7 +91,7 @@ h2{font-size:22px;line-height:1.25;letter-spacing:-.045em}
     </div>
   </section>
   <section class="panel items" id="work" aria-labelledby="work-title">
-    <div class="panel-head work-heading"><div><h2 id="work-title">업무 목록</h2><span class="sub" id="priority-note"></span></div><button id="add-task" class="primary" type="button">신규 등록</button></div>
+    <div class="panel-head work-heading"><div><h2 id="work-title">업무 목록</h2><span class="sub" id="priority-note"></span></div><a class="team-link" href="team.html">팀 업무 편집</a></div>
     <div class="filters" role="group" aria-label="업무 필터">
       <label><span>검색</span><input id="search" type="search" placeholder="업무명이나 다음 행동"></label>
       <label><span>프로젝트</span><select id="project"></select></label>
@@ -110,13 +100,11 @@ h2{font-size:22px;line-height:1.25;letter-spacing:-.045em}
       <button class="reset" id="reset" type="button">초기화</button>
     </div>
     <p class="result" id="result" aria-live="polite"></p>
-    <p class="feedback" id="assignment-feedback" role="status"></p>
     <div id="tasks"></div>
-    <button class="more" id="more" type="button" hidden>더 보기</button>
   </section>
   <details class="sources">
     <summary>집계 기준과 벤치마크</summary>
-    <p class="small">12/7 회의 아젠다의 미완료 안건 기준. 인별 숫자는 안건 건수입니다. 배정은 현재 브라우저에 저장됩니다. 이름과 내부 근거는 사내 원본에 있습니다.</p>
+    <p class="small">12/7 회의 아젠다 기준 공개용 요약입니다. 최신 업무와 변경 사항은 팀 업무 편집 화면에서 확인할 수 있습니다.</p>
     <ul>
       <li>담당자·우선순위 필터를 참고했습니다. <a href="https://linear.app/docs/display-options">Linear Display options</a></li>
       <li>담당자별 업무를 클릭해 세부 항목으로 이동하는 구성을 참고했습니다. <a href="https://help.asana.com/s/article/reporting-with-workload?language=en_US">Asana Workload</a></li>
@@ -124,34 +112,15 @@ h2{font-size:22px;line-height:1.25;letter-spacing:-.045em}
     </ul>
   </details>
 </main>
-<dialog id="task-dialog" aria-labelledby="dialog-title">
-  <form id="task-form" class="task-editor">
-    <h2 id="dialog-title">신규 업무 등록</h2>
-    <label>업무명<input id="task-name" required maxlength="120"></label>
-    <div class="editor-grid">
-      <label>프로젝트<select id="task-project" aria-label="프로젝트"></select></label>
-      <label>우선순위<select id="task-priority" aria-label="우선순위"></select></label>
-    </div>
-    <div id="editor-owner"></div>
-    <label>다음 행동<textarea id="task-action" required maxlength="1200" rows="4"></textarea></label>
-    <p class="sub">현재 브라우저에 저장됩니다.</p>
-    <div class="editor-actions">
-      <button id="cancel-editor" type="button" class="secondary">취소</button>
-      <button id="save-task" class="primary" type="submit">업무 등록</button>
-    </div>
-  </form>
-</dialog>
 <script type="application/json" id="work-data">[{"name": "운영 점검 후 복구 확인", "priority": "P0", "project": "충전 서비스", "owner": "미정", "action": "복구 여부와 운영 영향을 확인합니다.", "reference": "", "candidate": "사내 확인"}, {"name": "캠페인 게시 여부 확인", "priority": "P0", "project": "충전 서비스", "owner": "미정", "action": "게시 여부와 다음 조치를 확인합니다.", "reference": "", "candidate": "사내 확인"}, {"name": "해외 광고 서류 확인", "priority": "P0", "project": "리워드 서비스", "owner": "담당 B", "action": "재제출 담당자와 문서 상태를 확인합니다.", "reference": ""}, {"name": "제휴 정산 증빙 확인", "priority": "P0", "project": "공통 운영", "owner": "미정", "action": "신청 상태와 증빙 발송 여부를 확인합니다.", "reference": "", "candidate": "사내 확인"}, {"name": "카드 제휴 프로모션", "priority": "P1", "project": "충전 서비스", "owner": "담당 A", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "충전권 판매 준비", "priority": "P1", "project": "충전 서비스", "owner": "담당 A", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "충전 행사 운영·당첨 집계", "priority": "P1", "project": "충전 서비스", "owner": "미정", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": "", "candidate": "사내 확인"}, {"name": "제휴 운영사 행사 확인", "priority": "P1", "project": "충전 서비스", "owner": "재지정", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": "", "candidate": "사내 확인"}, {"name": "고객 대상 충전 행사 안내", "priority": "P1", "project": "충전 서비스", "owner": "담당 A", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "신규 운영사 로밍 검증", "priority": "P1", "project": "충전 서비스", "owner": "담당 A", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "충전소 중복 노출 확인", "priority": "P1", "project": "충전 서비스", "owner": "미정", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": "", "candidate": "사내 확인"}, {"name": "충전 운영·백엔드 점검", "priority": "P1", "project": "충전 서비스", "owner": "담당 F", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "광고 지면 운영 일정", "priority": "P1", "project": "충전 서비스", "owner": "담당 C", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "보험 행사 운영 확인", "priority": "P1", "project": "충전 서비스", "owner": "담당 E", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "이벤트 지급 조건 검토", "priority": "P1", "project": "충전 서비스", "owner": "미정", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": "", "candidate": "사내 확인"}, {"name": "판매 가능 차량 재고 대조", "priority": "P1", "project": "차량 운영", "owner": "담당 D", "action": "재고 대조 결과에 따라 광고 게시 여부를 결정합니다.", "reference": ""}, {"name": "차량별 광고·상담 추적", "priority": "P1", "project": "차량 운영", "owner": "담당 A", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "차량 인도 확인", "priority": "P1", "project": "차량 운영", "owner": "담당 D", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "보상 안내 재심사", "priority": "P1", "project": "리워드 서비스", "owner": "담당 B", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "광고 실기기 검증·운영 전환", "priority": "P1", "project": "리워드 서비스", "owner": "미정", "action": "실제 기기의 광고 응답과 보상 지급을 확인합니다.", "reference": "", "candidate": "사내 확인"}, {"name": "해외 상품권 교환 준비", "priority": "P1", "project": "리워드 서비스", "owner": "담당 B", "action": "운영 인증과 교환 검증 결과를 확인한 뒤 오픈 여부를 결정합니다.", "reference": ""}, {"name": "제휴 검수 결과 확인", "priority": "P1", "project": "리워드 서비스", "owner": "담당 B", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "가입 인증 메일 점검", "priority": "P1", "project": "리워드 서비스", "owner": "미정", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "해외 첫 화면·가입 개선", "priority": "P1", "project": "커머스", "owner": "담당 C", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "해외 전환 추적·광고 예산", "priority": "P1", "project": "커머스", "owner": "담당 C", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "판매 종료·구매 내역·결제", "priority": "P1", "project": "커머스", "owner": "담당 E", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "기업 구매 건 수납 확인", "priority": "P1", "project": "공통 운영", "owner": "담당 A", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "누락 거래 정산 대조", "priority": "P1", "project": "공통 운영", "owner": "미정", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": "", "candidate": "사내 확인"}, {"name": "운영사 정산 증빙 확인", "priority": "P1", "project": "공통 운영", "owner": "미정", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": "", "candidate": "사내 확인"}, {"name": "보험 제휴 정산 확인", "priority": "P1", "project": "공통 운영", "owner": "미정", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": "", "candidate": "사내 확인"}, {"name": "해외 광고 수익 정산", "priority": "P1", "project": "공통 운영", "owner": "미정", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "주간 지표·충전 이용 회복", "priority": "P2", "project": "충전 서비스", "owner": "미정", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": "", "candidate": "사내 확인"}, {"name": "광고 제안 회신 추적", "priority": "P2", "project": "충전 서비스", "owner": "담당 A", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "앱 푸시·캠페인 실적 확인", "priority": "P2", "project": "충전 서비스", "owner": "미정", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": "", "candidate": "사내 확인"}, {"name": "충전권 효과 추적", "priority": "P2", "project": "충전 서비스", "owner": "미정", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": "", "candidate": "사내 확인"}, {"name": "차량 상품화·유입 경로 확인", "priority": "P2", "project": "차량 운영", "owner": "담당 D", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "자문 후속 일정", "priority": "P2", "project": "차량 운영", "owner": "담당 A", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "오프라인 광고 송출 확인", "priority": "P2", "project": "차량 운영", "owner": "담당 A", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "해외 광고 소재 재검토", "priority": "P2", "project": "리워드 서비스", "owner": "미정", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": "", "candidate": "사내 확인"}, {"name": "첫 보상 후 재참여 실험", "priority": "P2", "project": "리워드 서비스", "owner": "미정", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": "", "candidate": "사내 확인"}, {"name": "추천상품 노출 검토", "priority": "P2", "project": "리워드 서비스", "owner": "담당 B", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "해외 출시 운영", "priority": "P2", "project": "커머스", "owner": "담당 C", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "서비스 주소 표기 확인", "priority": "P2", "project": "공통 운영", "owner": "미정", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": "", "candidate": "사내 확인"}, {"name": "주간보고 자동화 점검", "priority": "P2", "project": "공통 운영", "owner": "미정", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": "", "candidate": "사내 확인"}, {"name": "전월 정산 오류 검토", "priority": "P2", "project": "공통 운영", "owner": "미정", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": "", "candidate": "사내 확인"}, {"name": "기업 구매 견적 협의", "priority": "P2", "project": "공통 운영", "owner": "담당 A", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "제휴 정산 검토", "priority": "P2", "project": "공통 운영", "owner": "미정", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "광고 수익 입금 확인", "priority": "P2", "project": "공통 운영", "owner": "담당 A", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}, {"name": "증빙 발급 가능 여부 검토", "priority": "P2", "project": "공통 운영", "owner": "미정", "action": "이 안건의 세부 실행 내용은 사내 업무대장에서 확인합니다.", "reference": ""}]</script>
 <script>
 'use strict';
 const lookup = id => document.getElementById(id);
 const baseline = lookup('work-data').textContent;
 const originalHtml = '<!doctype html>\n'+document.documentElement.outerHTML;
-const originalTasks = JSON.parse(baseline).map((item,i)=>({...item,id:item.id||'task-'+(i+1)}));
-const storageTag = Array.from(baseline).reduce((hash,ch)=>(Math.imul(hash,31)+ch.codePointAt(0))|0,0);
-const storageKey = 'platform-workboard-tasks:'+storageTag;
+const work = JSON.parse(baseline).map((item,i)=>({...item,id:item.id||'task-'+(i+1)}));
 const priorityLabels={P0:'P0 · 오늘 확인',P1:'P1 · 이번 주 진행',P2:'P2 · 일정 잡고 추적'};
-const projects=[...new Set(originalTasks.map(item=>item.project))];
+const projects=[...new Set(work.map(item=>item.project))];
 const unassigned=item=>item.owner==='미정'||item.owner==='재지정';
 const hasCandidate=item=>unassigned(item)&&Boolean(item.candidate);
 const urgentOrder={
@@ -160,43 +129,24 @@ const urgentOrder={
   '해외 광고 서류 확인':['12/8','본인확인 서류 재제출 담당 확인'],
   '제휴 정산 증빙 확인':['12/8','정산 신청 여부와 증빙 발송 확인']
 };
-const originalByName=new Map(originalTasks.map(item=>[item.name,item.id]));
+const originalByName=new Map(work.map(item=>[item.name,item.id]));
 const urgentPresets=new Map(Object.entries(urgentOrder).map(([name,details])=>[originalByName.get(name),details]));
-function loadWork() {
-  try {
-    const saved=JSON.parse(localStorage.getItem(storageKey)||'null');
-    if (Array.isArray(saved)&&saved.length>=originalTasks.length&&saved.every(item=>
-      typeof item.id==='string'&&typeof item.name==='string'&&typeof item.action==='string'&&typeof item.owner==='string'&&
-      projects.includes(item.project)&&Object.hasOwn(priorityLabels,item.priority))&&new Set(saved.map(item=>item.id)).size===saved.length) return saved;
-    const legacy=JSON.parse(localStorage.getItem('platform-workboard-assignment:'+storageTag)||'[]');
-    const owners=new Map(Array.isArray(legacy)?legacy.filter(x=>Array.isArray(x)&&x.length===2&&typeof x[1]==='string'):[]);
-    return originalTasks.map(item=>({...item,owner:owners.get(item.name)||item.owner}));
-  } catch { return originalTasks.map(item=>({...item})); }
-}
-const work=loadWork();
-const unique=values=>[...new Set(values)];
 const element=(tag,style,text)=>{
   const el=document.createElement(tag);
   if(style)el.className=style;
   if(text!==undefined)el.textContent=text;
   return el;
 };
-const els=Object.fromEntries(['search','project','owner','priority','reset','result','tasks','work','more','task-dialog','task-form','task-name','task-project','task-priority','task-action','editor-owner','assignment-feedback'].map(x=>[x,lookup(x)]));
-let limit=8;
-let editingId=null;
-let dialogOwner;
-const ownerNames=()=>unique([...originalTasks,...work].filter(item=>!unassigned(item)).map(item=>item.owner));
+const els=Object.fromEntries(['search','project','owner','priority','reset','result','tasks','work'].map(x=>[x,lookup(x)]));
 function options(select,any,entries) {
   if(any)select.add(new Option(any,''));
   for(const [value,label] of entries)select.add(new Option(label,value));
 }
 options(els.project,'모든 프로젝트',projects.map(p=>[p,p]));
-options(els['task-project'],'',projects.map(p=>[p,p]));
 options(els.priority,'모든 우선순위',Object.entries(priorityLabels));
-options(els['task-priority'],'',Object.entries(priorityLabels));
 function showList({search='',project='',owner='',priority='',open}={}) {
   els.search.value=search;els.project.value=project;els.owner.value=owner;els.priority.value=priority;
-  limit=8;render(open);
+  render(open);
   els.work.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }
 function showTask(id) {
@@ -238,7 +188,7 @@ function renderOwners() {
   lookup('owner-note').textContent='미정 '+unowned+'건 중 확인 후보 '+candidates+'건, 담당 근거 없음 '+(unowned-candidates)+'건. 예상 소요 시간은 미집계.';
   const previous=els.owner.value;
   els.owner.replaceChildren();
-  options(els.owner,'모든 담당자',[['@unowned','담당 미정·재지정'],['@candidate','확인 후보 있음'],['@no-evidence','담당 근거 없음'],['@named','주담당 확인'],...ownerNames().map(name=>[name,name])]);
+  options(els.owner,'모든 담당자',[['@unowned','담당 미정·재지정'],['@candidate','확인 후보 있음'],['@no-evidence','담당 근거 없음'],['@named','주담당 확인'],...[...new Set(work.filter(item=>!unassigned(item)).map(item=>item.owner))].map(name=>[name,name])]);
   if(Array.from(els.owner.options,o=>o.value).includes(previous))els.owner.value=previous;
   lookup('owners').replaceChildren();
   for(const [name,count] of grouped){
@@ -255,62 +205,6 @@ function renderOwners() {
     lookup('owners').append(button);
   }
 }
-function persist(status) {
-  let saved=true;
-  try {localStorage.setItem(storageKey,JSON.stringify(work));}
-  catch {saved=false;}
-  els['assignment-feedback'].textContent=status+(saved?' · 이 브라우저에 저장됨':' · 저장이 제한되어 있습니다. 배정본을 내려받으세요.');
-  renderOwners();
-  renderUrgent();
-}
-function ownerControl(item) {
-  const block=element('div','owner-input');
-  const label=element('label','','주담당 선택');
-  const select=element('select');
-  select.setAttribute('aria-label','주담당 선택');
-  options(select,'',[['미정','담당 미정'],['재지정','재지정 필요'],...ownerNames().map(name=>[name,name]),['','새 담당자 입력']]);
-  select.value=item?.owner||'미정';
-  label.append(select);
-  const newLabel=element('label','','새 담당자 이름');
-  newLabel.hidden=true;
-  const input=element('input');
-  input.maxLength=40;
-  newLabel.append(input);
-  select.addEventListener('change',()=>{
-    const adding=select.value==='';
-    newLabel.hidden=!adding;
-    input.required=adding;
-    if(adding)input.focus();
-    else input.setCustomValidity('');
-  });
-  input.addEventListener('input',()=>input.setCustomValidity(''));
-  block.append(label,newLabel);
-  return {block,value(){
-    if(select.value)return select.value;
-    const name=input.value.trim();
-    if(!name||name==='미정'||name==='재지정'){
-      input.setCustomValidity('담당자 이름을 입력하세요. 미정·재지정은 선택 메뉴에서 지정할 수 있습니다.');
-      input.reportValidity();
-      return null;
-    }
-    return name;
-  }};
-}
-function openEditor(item) {
-  editingId=item?.id??null;
-  lookup('dialog-title').textContent=item?'업무 내용 수정':'신규 업무 등록';
-  lookup('save-task').textContent=item?'변경 저장':'업무 등록';
-  els['task-name'].value=item?.name??'';
-  els['task-name'].setCustomValidity('');
-  els['task-project'].value=item?.project??(els.project.value||projects[0]);
-  els['task-priority'].value=item?.priority??(els.priority.value||'P1');
-  els['task-action'].value=item?.action??'';
-  els['task-action'].setCustomValidity('');
-  dialogOwner=ownerControl(item);
-  els['editor-owner'].replaceChildren(dialogOwner.block);
-  els['task-dialog'].showModal();
-  els['task-name'].focus();
-}
 function taskRow(item,open) {
   const box=element('details','task');
   box.dataset.taskId=item.id;
@@ -325,25 +219,6 @@ function taskRow(item,open) {
     evidence.append(element('strong','',hasCandidate(item)?'확인 후보 '+item.candidate+' · ':'담당 근거 · '),document.createTextNode(item.evidenceNote));
     body.append(evidence);
   }
-  const edit=element('form','assignment');
-  const control=ownerControl(item);
-  const save=element('button','primary','배정 저장');
-  save.type='submit';
-  const editContent=element('button','secondary','내용 수정');
-  editContent.type='button';
-  editContent.addEventListener('click',()=>openEditor(item));
-  edit.append(control.block,save,editContent);
-  edit.addEventListener('submit',event=>{
-    event.preventDefault();
-    const owner=control.value();
-    if(!owner)return;
-    item.owner=owner;
-    persist(item.name+' · '+(unassigned(item)?'담당 상태 변경':owner+' 배정'));
-    render(item.id);
-    const row=[...els.tasks.children].find(el=>el.dataset.taskId===item.id);
-    (row?.querySelector('summary')??els.owner).focus({preventScroll:true});
-  });
-  body.append(edit);
   box.append(summary,body);
   return box;
 }
@@ -361,44 +236,20 @@ function render(open) {
         || (owner==='@named'&&!unassigned(item))
         || item.owner===owner);
   }).sort((a,b)=>a.priority.localeCompare(b.priority));
-  els.result.textContent=filtered.length?filtered.length+'건 중 '+Math.min(limit,filtered.length)+'건 표시':'조건에 해당하는 업무가 없습니다.';
-  els.tasks.replaceChildren(...filtered.slice(0,limit).map(item=>taskRow(item,open)));
-  els.more.hidden=limit>=filtered.length;
+  els.result.textContent=filtered.length?filtered.length+'건 표시':'조건에 해당하는 업무가 없습니다.';
+  els.tasks.replaceChildren(...filtered.map(item=>taskRow(item,open)));
 }
-for(const el of [els.search,els.project,els.owner,els.priority])el.addEventListener(el===els.search?'input':'change',()=>{limit=8;render();});
-for(const field of [els['task-name'],els['task-action']])field.addEventListener('input',()=>field.setCustomValidity(''));
+for(const el of [els.search,els.project,els.owner,els.priority])el.addEventListener(el===els.search?'input':'change',()=>render());
 els.reset.addEventListener('click',()=>showList());
-els.more.addEventListener('click',()=>{limit+=12;render();});
 lookup('all-metric').addEventListener('click',()=>showList());
 lookup('unowned-metric').addEventListener('click',()=>showList({owner:'@unowned'}));
 lookup('named-metric').addEventListener('click',()=>showList({owner:'@named'}));
 document.querySelector('[data-priority="P0"]').addEventListener('click',()=>showList({priority:'P0'}));
 document.querySelectorAll('[data-task]').forEach(button=>button.addEventListener('click',()=>showTask(originalByName.get(button.dataset.task))));
-lookup('add-task').addEventListener('click',()=>openEditor());
-lookup('cancel-editor').addEventListener('click',()=>els['task-dialog'].close());
-els['task-form'].addEventListener('submit',event=>{
-  event.preventDefault();
-  const title=els['task-name'];
-  const action=els['task-action'];
-  if(!title.value.trim()){title.setCustomValidity('업무명을 입력하세요.');title.reportValidity();return;}
-  if(!action.value.trim()){action.setCustomValidity('다음 행동을 입력하세요.');action.reportValidity();return;}
-  const owner=dialogOwner.value();
-  if(!owner)return;
-  const fields={name:title.value.trim(),action:action.value.trim(),project:els['task-project'].value,priority:els['task-priority'].value,owner};
-  const existing=work.find(item=>item.id===editingId);
-  const id=existing?.id??crypto.randomUUID();
-  if(existing)Object.assign(existing,fields);
-  else work.unshift({id,...fields});
-  els['task-dialog'].close();
-  persist(fields.name+(existing?' · 수정 완료':' · 등록 완료'));
-  showTask(id);
-});
 lookup('export-board').addEventListener('click',()=>{
-  const snapshot=JSON.stringify(work).replaceAll('<','\\u003c');
-  const html=originalHtml.replace(baseline,()=>snapshot);
-  const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  const url=URL.createObjectURL(new Blob([originalHtml],{type:'text/html;charset=utf-8'}));
   const link=element('a');
-  link.href=url;link.download='플랫폼팀-업무-상황판-배정본.html';
+  link.href=url;link.download='플랫폼팀-업무-상황판-공개요약.html';
   document.body.append(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 });

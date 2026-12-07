@@ -1,0 +1,38 @@
+name: Deploy team workboard
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: workboard-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - name: Assemble static site
+        run: node scripts/build-pages.mjs
+        env:
+          WORKBOARD_GOOGLE_CLIENT_ID: ${{ vars.WORKBOARD_GOOGLE_CLIENT_ID }}
+          WORKBOARD_GOOGLE_PROJECT_NUMBER: ${{ vars.WORKBOARD_GOOGLE_PROJECT_NUMBER }}
+          WORKBOARD_SHEET_FINGERPRINT: ${{ vars.WORKBOARD_SHEET_FINGERPRINT }}
+          WORKBOARD_PICKER_BROWSER_KEY: ${{ secrets.WORKBOARD_PICKER_BROWSER_KEY }}
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .pages
+      - uses: actions/deploy-pages@v4
+        id: deployment

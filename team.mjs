@@ -1,5 +1,5 @@
 import { googleConfig } from './google-config.mjs';
-import { connectBoard, difficulties, sizes, statuses } from './sheets-store.mjs';
+import { connectBoard, difficulties, fileFingerprint, findConnectedBoard, sizes, statuses } from './sheets-store.mjs?v=reconnect-1';
 
 const get = id => document.getElementById(id);
 const form = get('task-form');
@@ -58,23 +58,44 @@ async function initialize() {
           notice('공용 업무대장 파일의 접근 권한을 승인해야 연결할 수 있습니다.', true);
           return;
         }
-        chooseFile(response.access_token);
+        connectAccount(response.access_token);
       },
       error_callback() {
         notice('Google 연결이 취소되었거나 완료되지 않았습니다.', true);
       },
     });
     get('connect').disabled = false;
-    notice('회사 Google 계정으로 로그인한 뒤 플랫폼팀 공용 업무대장을 선택하세요.');
+    notice('회사 Google 계정으로 연결하면 공용 업무대장을 자동으로 불러옵니다.');
   } catch (error) {
     notice(error.message, true);
   }
 }
 
+async function connectAccount(token) {
+  if (busy) return;
+  let fileId = null;
+  setBusy(true);
+  notice('이 계정으로 이미 연결한 공용 업무대장을 확인하는 중입니다.');
+  try {
+    fileId = await findConnectedBoard(token, googleConfig.sheetFingerprint);
+  } catch {
+    // The picker can still connect the file if the Drive lookup is unavailable.
+  } finally {
+    setBusy(false);
+  }
+  if (fileId) await openBoard(fileId, token);
+  else {
+    notice('처음 연결하는 경우 플랫폼팀 공용 업무대장을 한 번 선택하세요.');
+    chooseFile(token);
+  }
+}
+
 function chooseFile(token) {
   const picker = window.google.picker;
+  const view = new picker.DocsView(picker.ViewId.SPREADSHEETS);
+  view.setQuery('플랫폼팀 공용 업무대장');
   new picker.PickerBuilder()
-    .addView(new picker.DocsView(picker.ViewId.SPREADSHEETS))
+    .addView(view)
     .setOAuthToken(token)
     .setDeveloperKey(googleConfig.pickerApiKey)
     .setAppId(googleConfig.projectNumber)
@@ -94,9 +115,7 @@ async function openBoard(fileId, token) {
   if (busy) return;
   setBusy(true);
   try {
-    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(fileId));
-    const fingerprint = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
-    if (fingerprint !== googleConfig.sheetFingerprint) {
+    if (await fileFingerprint(fileId) !== googleConfig.sheetFingerprint) {
       throw Error('플랫폼팀 공용 업무대장을 선택해 주세요.');
     }
     const connection = connectBoard(fileId, token);

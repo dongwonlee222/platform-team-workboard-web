@@ -6,6 +6,35 @@ export const statuses = ['상태 미정', '시작 전', '진행 중', '대기', 
 export const difficulties = ['낮음', '보통', '높음'];
 export const sizes = ['S', 'M', 'L', 'XL'];
 
+export async function fileFingerprint(fileId) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(fileId));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export async function findConnectedBoard(token, fingerprint, fetcher = fetch) {
+  const url = new URL('https://www.googleapis.com/drive/v3/files');
+  url.search = new URLSearchParams({
+    q: "trashed = false and mimeType = 'application/vnd.google-apps.spreadsheet'",
+    fields: 'nextPageToken,files(id)',
+    pageSize: '100',
+    supportsAllDrives: 'true',
+    includeItemsFromAllDrives: 'true',
+  });
+  do {
+    const response = await fetcher(url.href, {
+      cache: 'no-store',
+      headers: { Authorization: 'Bearer ' + token },
+    });
+    if (!response.ok) throw Error('Google Drive 연결 확인에 실패했습니다.');
+    const { files = [], nextPageToken } = await response.json();
+    for (const { id } of files) {
+      if (id && await fileFingerprint(id) === fingerprint) return id;
+    }
+    if (!nextPageToken) return null;
+    url.searchParams.set('pageToken', nextPageToken);
+  } while (true);
+}
+
 export function connectBoard(fileId, token, fetcher = fetch) {
   const base = 'https://sheets.googleapis.com/v4/spreadsheets/' + encodeURIComponent(fileId) + '/values';
   const table = encodeURIComponent(tab + '!A1:I');
